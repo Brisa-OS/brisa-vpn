@@ -1,0 +1,7 @@
+config BR2_PACKAGE_VPN_FORTINET
+	bool "vpn-fortinet"
+	depends on BR2_PACKAGE_XORG7
+	select BR2_PACKAGE_XLIB_LIBX11
+	select BR2_PACKAGE_CAIRO
+	help
+	  Tela touch da VPN SSL do FortiGate (usa o openfortivpn pelo script "vpn"). Vai pela loja.
