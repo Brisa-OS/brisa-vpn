@@ -1,0 +1,26 @@
+# vpn-fortinet — catálogo "en" (texto em português<TAB>tradução). scripts/idioma.py extrair/verificar.
+falta configurar o servidor	the server is not set up
+o FortiGate pediu o código do FortiToken: preencha o campo Código	the FortiGate asked for the FortiToken code: fill in the Code field
+o FortiGate não respondeu à autenticação: se usa FortiToken, aprove a notificação no celular (ou digite o código)	the FortiGate did not answer the authentication: if it uses FortiToken, approve the notification on the phone (or type the code)
+não conectou (veja /tmp/vpn.log)	did not connect (see /tmp/vpn.log)
+Servidor	Server
+Usuário	User
+Senha	Password
+Código 2FA	2FA code
+Preencha servidor, usuário e senha (o código 2FA é opcional).	Fill in server, user and password (the 2FA code is optional).
+Conectando com o código 2FA…	Connecting with the 2FA code…
+Se o FortiGate usa FortiToken, aprove a notificação no celular.	If the FortiGate uses FortiToken, approve the notification on the phone.
+Conectada. A VPN continua em segundo plano (cadeado na barra; toque nele para desligar).	Connected. The VPN keeps running in the background (padlock on the bar; tap it to turn off).
+O servidor usa um certificado próprio.	The server uses its own certificate.
+Não conectou.	Did not connect.
+VPN Fortinet	Fortinet VPN
+Certificado próprio do servidor	Server's own certificate
+Confira a impressão digital (SHA256) com a do seu FortiGate:	Check the fingerprint (SHA256) against your FortiGate's:
+Confiar e conectar	Trust and connect
+Próximo	Next
+Conectar	Connect
+Conectada  ·  IP na VPN %s	Connected  ·  VPN IP %s
+Conectando…	Connecting…
+Desligada	Off
+Desconectar	Disconnect
+VPN desligada.	VPN turned off.
