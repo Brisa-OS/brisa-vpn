@@ -128,43 +128,54 @@ static void desenha(void) {
     int lig = !strncmp(estado, "ligada", 6), conectando = filho || !strcmp(estado, "conectando");
     double m = 14;
     if (cert[0]) {   /* pergunta do certificado */
-        est_cor(cr, T.texto, 1); est_texto(cr, _("Certificado próprio do servidor"), m, 40, 18, 1, 0, W - 2 * m);
-        est_cor(cr, T.texto2, 1); est_texto(cr, _("Confira a impressão digital (SHA256) com a do seu FortiGate:"), m, 68, 13, 0, 0, W - 2 * m);
+        /* F6 (24/12): a explicação quebra em linhas e a impressão digital vira 4 linhas de 16 quando 32 não cabem */
+        est_cor(cr, T.texto, 1); est_rotulo(cr, _("Certificado próprio do servidor"), m, 40, W - 2 * m, 18, 1, 0);
+        const char *expl = _("Confira a impressão digital (SHA256) com a do seu FortiGate:");
+        double yy = 68, k = EST_FONTE > 1 ? EST_FONTE : 1;
+        est_cor(cr, T.texto2, 1);
+        if (est_mede(cr, expl, 13, 0) <= W - 2 * m) est_texto(cr, expl, m, yy, 13, 0, 0, W - 2 * m);
+        else yy += est_texto_caixa(cr, expl, m, yy - 13 * EST_FONTE * 0.95, W - 2 * m, 13, 0, 3, 0) - est_entrelinha(13);
         char a[40], b[40]; snprintf(a, sizeof a, "%.32s", cert); snprintf(b, sizeof b, "%.32s", cert + 32);
-        est_cor(cr, T.texto, 1); est_texto(cr, a, m, 100, 16, 1, 0, W - 2 * m); est_texto(cr, b, m, 124, 16, 1, 0, W - 2 * m);
-        double bw = (W - 3 * m) / 2, by = H - 76 < 150 ? 150 : H - 76;
+        est_cor(cr, T.texto, 1); yy += 32 * k;
+        if (est_mede(cr, a, 16, 1) <= W - 2 * m) { est_texto(cr, a, m, yy, 16, 1, 0, W - 2 * m); est_texto(cr, b, m, yy + 24 * k, 16, 1, 0, W - 2 * m); yy += 24 * k; }
+        else for (int q = 0; q < 4; q++) { char p16[20]; snprintf(p16, sizeof p16, "%.16s", cert + 16 * q); est_texto(cr, p16, m, yy, 16, 1, 0, W - 2 * m); if (q < 3) yy += 24 * k; }
+        double bw = (W - 3 * m) / 2, by = H - 76 < 150 ? 150 : H - 76; if (by < yy + 16) by = yy + 16;
         est_botao(cr, m, by, bw, 60, _("Confiar e conectar"), T.ok, 17); zona(m, by, bw, 60, 20);
         est_botao(cr, 2 * m + bw, by, bw, 60, _("Cancelar"), T.perigo, 17); zona(2 * m + bw, by, bw, 60, 21);
-        cairo_pop_group_to_source(cr); cairo_paint(cr); cairo_surface_flush(sup); XFlush(d); return;
+        cairo_pop_group_to_source(cr); cairo_paint(cr); cairo_surface_flush(sup); if (d) XFlush(d); return;
     }
     if (foco >= 0) {   /* editando: só o campo ativo, no alto (o teclado virtual cobre a metade de baixo) */
-        est_cor(cr, T.texto2, 1); est_texto(cr, _(ROT[foco]), m, 26, 14, 1, 0, W);
+        est_cor(cr, T.texto2, 1); est_rotulo(cr, _(ROT[foco]), m, 26, W - 2 * m, 14, 1, 0);
         caixa(m, 36, W - 2 * m, 58, foco);
         double bw = (W - 3 * m) / 2;
         est_botao(cr, m, 106, bw, 52, foco < NC - 1 ? _("Próximo") : _("Pronto"), T.destaque, 16); zona(m, 106, bw, 52, 30);
         est_botao(cr, 2 * m + bw, 106, bw, 52, _("Conectar"), T.ok, 16); zona(2 * m + bw, 106, bw, 52, 31);
         est_mt_desenha(cr, W, H);
-        cairo_pop_group_to_source(cr); cairo_paint(cr); cairo_surface_flush(sup); XFlush(d); return;
+        cairo_pop_group_to_source(cr); cairo_paint(cr); cairo_surface_flush(sup); if (d) XFlush(d); return;
     }
     /* estado */
     est_cartao(cr, m, m, W - 2 * m, 58, 0);
     const char *cor = lig ? T.ok : conectando ? "#d4a017" : T.texto2;
     est_cor(cr, cor, 1); cairo_arc(cr, m + 28, m + 29, 10, 0, 2 * M_PI); cairo_fill(cr);
     char e[200]; if (lig) snprintf(e, sizeof e, _("Conectada  ·  IP na VPN %s"), estado + 7); else snprintf(e, sizeof e, "%s", conectando ? _("Conectando…") : _("Desligada"));
-    est_cor(cr, T.texto, 1); est_texto(cr, e, m + 50, m + 36, 18, 1, 0, W - 2 * m - 70);
-    /* campos */
-    double y = m + 72, lw = 110;
+    est_cor(cr, T.texto, 1); est_rotulo(cr, e, m + 50, m + 36, W - 2 * m - 70, 18, 1, 0);
+    /* campos (F6: a coluna dos rótulos cresce com o texto acima de 100%) */
+    double y = m + 72, lw = 110 * (EST_FONTE > 1 ? EST_FONTE : 1);
     for (int i = 0; i < NC; i++) {
-        est_cor(cr, T.texto2, 1); est_texto(cr, _(ROT[i]), m + 4, y + 31, 14, 1, 0, lw - 8);
+        est_cor(cr, T.texto2, 1); est_rotulo(cr, _(ROT[i]), m + 4, y + 31, lw - 8, 14, 1, 0);
         caixa(m + lw, y, W - 2 * m - lw, 50, i); y += 58;
     }
     /* botão principal */
     double by = y + 4, bh = H - by - 34; if (bh > 64) bh = 64; if (bh < 48) bh = 48;
     if (lig || conectando) { est_botao(cr, m, by, W - 2 * m, bh, conectando && !lig ? _("Cancelar") : _("Desconectar"), T.perigo, 18); zona(m, by, W - 2 * m, bh, 40); }
     else { est_botao(cr, m, by, W - 2 * m, bh, _("Conectar"), T.ok, 18); zona(m, by, W - 2 * m, bh, 41); }
-    if (msg[0]) { est_cor(cr, T.texto2, 1); est_texto(cr, msg, m + 4, by + bh + 22, 13, 0, 0, W - 2 * m); }
+    if (msg[0]) {   /* F6: mensagem longa quebra em linhas (até onde a janela deixa; a última com "…") */
+        est_cor(cr, T.texto2, 1);
+        if (est_mede(cr, msg, 13, 0) <= W - 2 * m - 8) est_texto(cr, msg, m + 4, by + bh + 22, 13, 0, 0, W - 2 * m);
+        else { int ml = (int)((H - by - bh - 6) / est_entrelinha(13)); est_texto_caixa(cr, msg, m + 4, by + bh + 6, W - 2 * m - 8, 13, 0, ml < 1 ? 1 : ml, 0); }
+    }
     est_mt_desenha(cr, W, H);
-    cairo_pop_group_to_source(cr); cairo_paint(cr); cairo_surface_flush(sup); XFlush(d);
+    cairo_pop_group_to_source(cr); cairo_paint(cr); cairo_surface_flush(sup); if (d) XFlush(d);
 }
 static void toque(int z) {
     if (est_mt.aberto) { if (foco >= 0) est_mt_toque(z, d, win, campo_v[foco], sizeof campo_v[0]); else est_mt.aberto = 0; return; }
@@ -182,6 +193,20 @@ static void toque(int z) {
     }
 }
 int main(void) {
+    EST_TEXTO_RESPONSIVO = 1;   /* F6 (24/12): rótulos com limite → curta/piso/"…" */
+    if (getenv("VPN_PNG")) {   /* F6 (24/12): prévia sem X; VPN_W/_H; VPN_TELA 0 = campos, 1 = editando, 2 = certificado */
+        tema_carrega(); idioma_inicia("vpn-fortinet");
+        if (getenv("VPN_W")) W = atoi(getenv("VPN_W"));
+        if (getenv("VPN_H")) H = atoi(getenv("VPN_H"));
+        int t = getenv("VPN_TELA") ? atoi(getenv("VPN_TELA")) : 0;
+        snprintf(campo_v[0], sizeof campo_v[0], "vpn.exemplo.com.br:10443"); snprintf(campo_v[1], sizeof campo_v[1], "maria.santos");
+        snprintf(campo_v[2], sizeof campo_v[2], "segredo123");
+        snprintf(msg, sizeof msg, "%s", _("o FortiGate não respondeu à autenticação: se usa FortiToken, aprove a notificação no celular (ou digite o código)"));
+        if (t == 1) foco = 1;
+        if (t == 2) snprintf(cert, sizeof cert, "%s", "3f8a1c0b9e7d6a5f4e3d2c1b0a9f8e7d6c5b4a39281706f5e4d3c2b1a0f9e8d7");
+        sup = cairo_image_surface_create(CAIRO_FORMAT_RGB24, W, H); cr = cairo_create(sup);
+        desenha(); cairo_surface_write_to_png(sup, getenv("VPN_PNG")); return 0;
+    }
     if (!(d = XOpenDisplay(NULL))) return 1;
     tema_carrega();   /* antes de qualquer desenho (lição de 08/12) */
     if (est_ja_aberto(d, "vpn-fortinet")) return 0;
